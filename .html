@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Student Finance Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+        input, button {
+            margin: 5px;
+            padding: 8px;
+            font-size: 14px;
+        }
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            width: 60%;
+        }
+        th, td {
+            border: 1px solid #888;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .alert {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Student Finance Manager</h1>
+
+    <div>
+        <h3>Add Expense</h3>
+        <input type="text" id="description" placeholder="Description" />
+        <input type="number" id="amount" placeholder="Amount" />
+        <button onclick="addExpense()">Add Expense</button>
+    </div>
+
+    <h3>Expenses by Category</h3>
+    <table id="expensesTable">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h3>Predicted Next Month Expense</h3>
+    <p id="prediction">₹0</p>
+
+    <h3>Budget Alert</h3>
+    <p id="budgetAlert"></p>
+
+    <script>
+        const categories = ["Food", "Transport", "Education", "Entertainment", "Other"];
+        let expenses = [];
+        const budgetLimit = 5000;
+
+        function categorizeExpense(description) {
+            description = description.toLowerCase();
+            if (description.includes("food") || description.includes("pizza") || description.includes("restaurant")) {
+                return "Food";
+            } else if (description.includes("bus") || description.includes("train") || description.includes("taxi")) {
+                return "Transport";
+            } else if (description.includes("college") || description.includes("books") || description.includes("education")) {
+                return "Education";
+            } else if (description.includes("movie") || description.includes("game") || description.includes("music")) {
+                return "Entertainment";
+            } else {
+                return "Other";
+            }
+        }
+
+        function addExpense() {
+            const descInput = document.getElementById("description");
+            const amtInput = document.getElementById("amount");
+            const description = descInput.value.trim();
+            const amount = parseFloat(amtInput.value);
+
+            if (!description || isNaN(amount)) {
+                alert("Please enter valid description and amount.");
+                return;
+            }
+
+            const category = categorizeExpense(description);
+            expenses.push({ description, amount, category });
+
+            descInput.value = "";
+            amtInput.value = "";
+
+            updateExpensesTable();
+            updatePrediction();
+            updateBudgetAlert();
+        }
+
+        function updateExpensesTable() {
+            const tbody = document.querySelector("#expensesTable tbody");
+            tbody.innerHTML = "";
+            expenses.forEach(exp => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${exp.description}</td>
+                    <td>₹${exp.amount.toFixed(2)}</td>
+                    <td>${exp.category}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updatePrediction() {
+            const lastThree = expenses.slice(-3);
+            const totalLast = lastThree.reduce((sum, exp) => sum + exp.amount, 0);
+            const predicted = totalLast * 1.05;
+            document.getElementById("prediction").textContent = "₹" + predicted.toFixed(2);
+        }
+
+        function updateBudgetAlert() {
+            const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const alertElem = document.getElementById("budgetAlert");
+            if (total > budgetLimit) {
+                alertElem.textContent = "You have exceeded your budget!";
+            } else if (total > budgetLimit * 0.8) {
+                alertElem.textContent = "You are close to your budget limit!";
+            } else {
+                alertElem.textContent = "You are within your budget.";
+            }
+            alertElem.className = "alert";
+        }
+            
+    </script>
+</body>
+</html>
